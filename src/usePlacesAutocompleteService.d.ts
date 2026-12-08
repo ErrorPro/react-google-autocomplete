@@ -6,6 +6,8 @@ interface usePlacesAutocompleteServiceConfig {
   options?: google.maps.places.AutocompletionRequest;
   sessionToken?: boolean;
   language?: string;
+  /** Use the Places API (New) (AutocompleteSuggestion and Place) instead of AutocompleteService and PlacesService */
+  newPlacesApi?: boolean;
 }
 
 interface usePlacesAutocompleteServiceResponse {

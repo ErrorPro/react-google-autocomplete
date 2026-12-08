@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useCallback } from "react";
 
 import { loadGoogleMapScript, isBrowser } from "./utils";
 import { GOOGLE_MAP_SCRIPT_BASE_URL } from "./constants";
+import { Autocomplete } from "./placesApiNew";
 
 export default function usePlacesWidget(props) {
   const {
@@ -25,6 +26,7 @@ export default function usePlacesWidget(props) {
     googleMapsScriptBaseUrl = GOOGLE_MAP_SCRIPT_BASE_URL,
     language,
     onLoadFailed,
+    newPlacesApi = false,
   } = props;
   const inputRef = useRef(null);
   const event = useRef(null);
@@ -53,22 +55,25 @@ export default function usePlacesWidget(props) {
 
     if (ref && !ref.current) ref.current = inputRef.current;
 
+    let unmounted = false;
+
     const handleAutoComplete = () => {
+      if (unmounted) return;
+
       if (typeof google === "undefined")
         return console.error(
           "Google has not been found. Make sure your provide apiKey prop."
         );
 
-      if (!google.maps?.places)
+      if (!newPlacesApi && !google.maps?.places)
         return console.error("Google maps places API must be loaded.");
 
       if (!(inputRef.current instanceof HTMLInputElement))
         return console.error("Input ref must be HTMLInputElement.");
 
-      autocompleteRef.current = new google.maps.places.Autocomplete(
-        inputRef.current,
-        config
-      );
+      autocompleteRef.current = newPlacesApi
+        ? new Autocomplete(inputRef.current, config, language)
+        : new google.maps.places.Autocomplete(inputRef.current, config);
 
       if (autocompleteRef.current) {
         event.current = autocompleteRef.current.addListener(
@@ -117,8 +122,14 @@ export default function usePlacesWidget(props) {
     }
 
     return () => {
+      unmounted = true;
       if (event.current) event.current.remove();
       if (isBrowser && onLoadFailed) window.gm_authFailure = previousAuthFailure;
+      // the Places API (New) widget draws its own list, so remove it with the input
+      if (newPlacesApi && autocompleteRef.current) {
+        autocompleteRef.current.destroy();
+        autocompleteRef.current = null;
+      }
     };
   }, []);
 

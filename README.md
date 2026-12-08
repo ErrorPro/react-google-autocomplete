@@ -48,6 +48,22 @@ Alternatively if not passing the `apiKey` prop, you can include google autocompl
 ></script>
 ```
 
+## Places API (New)
+
+Google Cloud projects created since March 2025 can't enable the legacy Places API, and on their keys the suggestions never appear (the console shows `LegacyApiNotActivatedMapError`). Set `newPlacesApi` to run on the [Places API (New)](https://developers.google.com/maps/documentation/javascript/places-migration-overview) instead:
+
+```js
+<Autocomplete
+  apiKey={YOUR_GOOGLE_MAPS_API_KEY}
+  newPlacesApi
+  onPlaceSelected={(place) => console.log(place)}
+/>
+```
+
+The key needs Maps JavaScript API and Places API (New). The props, `options`, `onPlaceSelected` and the `PlaceResult` it gets stay the same. Google's new API has no widget that attaches to your own input, so the suggestion list is drawn by this package, with Google's class names (`pac-container`, `pac-item`, `pac-item-query`, `pac-matched`, `pac-item-selected`), so CSS written for Google's list still applies. `options` are converted: `types` to `includedPrimaryTypes`, `componentRestrictions.country` to `includedRegionCodes`, `bounds` to `locationBias` (or `locationRestriction` with `strictBounds`). Each search gets a session token, ended by the details request.
+
+`usePlacesAutocompleteService` takes `newPlacesApi` too. `placePredictions` keep the legacy shape, and `placesService.getDetails` fetches through the chosen prediction, which ends its session.
+
 ## ReactGoogleAutocomplete
 
 This is a simple react component for working with google [autocomplete](https://developers.google.com/maps/documentation/javascript/examples/places-autocomplete)
@@ -96,6 +112,8 @@ import Autocomplete from "react-google-autocomplete";
 
 - `libraries`: prop is used for loading additional google libraries alongside the places api, `defaultValue={["places"]}`.
 
+- `newPlacesApi`: use the Places API (New) instead of the legacy `google.maps.places.Autocomplete`. See [Places API (New)](#places-api-new).
+
 You can pass any prop specified for the hmtl [input tag](https://www.w3schools.com/tags/tag_input.asp). You can also set [options.fields](https://developers.google.com/maps/documentation/javascript/reference/places-service#PlaceResult) prop if you need extra information, now it defaults to basic data in order to control expenses.
 
 ## usePlacesWidget
@@ -122,7 +140,7 @@ export default () => {
 
 ### Arguments
 
-It has only one config argument which has propperties: `apiKey`, `ref`, `onPlaceSelected`, `onLoadFailed`, `options`, `inputAutocompleteValue`, `googleMapsScriptBaseUrl`. The same props described [here](#reactgoogleautocomplete)
+It has only one config argument which has propperties: `apiKey`, `ref`, `onPlaceSelected`, `onLoadFailed`, `options`, `inputAutocompleteValue`, `googleMapsScriptBaseUrl`, `newPlacesApi`. The same props described [here](#reactgoogleautocomplete)
 
 ### Returned value
 
@@ -191,6 +209,7 @@ The hook has only one config argument.
   - `sessionToken`: If true then a [session token](https://developers.google.com/maps/documentation/javascript/reference/places-autocomplete-service#AutocompleteSessionToken) will be attached to every request.
   - `language`: If the language code is set, the results will be returned in the specificed [language](https://developers.google.com/maps/documentation/places/web-service/details#PlaceDetailsRequests)
   - `libraries`: prop is used for loading additional google libraries alongside the places api, `defaultValue={["places"]}`.
+  - `newPlacesApi`: use `AutocompleteSuggestion` and `Place` from the Places API (New) behind the same methods. See [Places API (New)](#places-api-new).
 
 ### Returned value
 

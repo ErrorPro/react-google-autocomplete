@@ -14,6 +14,7 @@ function ReactGoogleAutocomplete(props) {
     refProp,
     language,
     onLoadFailed,
+    newPlacesApi,
     ...rest
   } = props;
 
@@ -27,6 +28,7 @@ function ReactGoogleAutocomplete(props) {
     options,
     language,
     onLoadFailed,
+    newPlacesApi,
   });
 
   return <input ref={ref} {...rest} />;
@@ -56,6 +58,7 @@ ReactGoogleAutocomplete.propTypes = {
     types: PropTypes.arrayOf(PropTypes.string),
   }),
   language: PropTypes.string,
+  newPlacesApi: PropTypes.bool,
 };
 
 export default forwardRef((props, ref) => (
