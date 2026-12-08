@@ -3,6 +3,7 @@ import debounceFn from "lodash.debounce";
 
 import { isBrowser, loadGoogleMapScript } from "./utils";
 import { GOOGLE_MAP_SCRIPT_BASE_URL } from "./constants";
+import { createServices } from "./placesApiNew";
 
 export default function usePlacesAutocompleteService({
   apiKey,
@@ -12,6 +13,7 @@ export default function usePlacesAutocompleteService({
   options = {},
   sessionToken,
   language,
+  newPlacesApi = false,
 }) {
   const languageQueryParam = language ? `&language=${language}` : "";
   const googleMapsScriptUrl = `${googleMapsScriptBaseUrl}?key=${apiKey}&libraries=${libraries}${languageQueryParam}`;
@@ -24,6 +26,7 @@ export default function usePlacesAutocompleteService({
   const placesAutocompleteService = useRef(null);
   const placesService = useRef(null);
   const autocompleteSession = useRef(null);
+  const newServices = useRef(null);
   const handleLoadScript = useCallback(
     () => loadGoogleMapScript(googleMapsScriptBaseUrl, googleMapsScriptUrl),
     [googleMapsScriptBaseUrl, googleMapsScriptUrl]
@@ -79,6 +82,14 @@ export default function usePlacesAutocompleteService({
           "Google has not been found. Make sure your provide apiKey prop."
         );
 
+      if (newPlacesApi) {
+        // AutocompleteSuggestion and Place, behind the AutocompleteService and PlacesService methods
+        newServices.current = createServices(language);
+        placesAutocompleteService.current = newServices.current.autocompleteService;
+        placesService.current = newServices.current.placesService;
+        return;
+      }
+
       // eslint-disable-next-line no-undef
       placesAutocompleteService.current =
         new google.maps.places.AutocompleteService();
@@ -133,6 +144,7 @@ export default function usePlacesAutocompleteService({
       setIsQueryPredsLoading(false);
     },
     refreshSessionToken: () => {
+      if (newServices.current) return newServices.current.endSession();
       autocompleteSession.current =
         new google.maps.places.AutocompleteSessionToken();
     },

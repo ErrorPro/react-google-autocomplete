@@ -13,6 +13,8 @@ export interface ReactGoogleAutocompleteProps {
   apiKey?: string;
   language?: string;
   googleMapsScriptBaseUrl?: string;
+  /** Use the Places API (New) (AutocompleteSuggestion and Place) instead of google.maps.places.Autocomplete */
+  newPlacesApi?: boolean;
 }
 
 export interface ReactGoogleAutocompleteInputProps
